@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Architecture Builder - Interactive Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .step {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .entity-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .entity-item {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .entity-delete {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .entity-delete:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .summary h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .summary-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .summary-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checklist li:hover {
+            background: #f0f0f0;
+        }
+
+        .checklist li input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏗️ Software Architecture Builder</h1>
+            <p>Interactive Guide to Building MVC Architecture with SOLID Principles & Design Patterns</p>
+        </header>
+
+        <div class="main-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Step 1: Project Overview -->
+            <div class="step active" id="step1">
+                <h2>
+                    <span class="step-number">1</span>
+                    Project Overview
+                </h2>
+
+                <div class="form-group">
+                    <label for="projectName">Project Name</label>
+                    <input type="text" id="projectName" placeholder="e.g., RailwayBookingSystem, EcommerceApp, BankingSystem">
+                </div>
+
+                <div class="form-group">
+                    <label for="projectDomain">Domain/Industry</label>
+                    <select id="projectDomain">
+                        <option value="">Select domain...</option>
+                        <option value="Railway">Railway/Transportation</option>
+                        <option value="Ecommerce">E-Commerce</option>
+                        <option value="Banking">Banking/Finance</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Education">Education</option>
+                        <option value="Social">Social Media</option>
+                        <option value="Custom">Custom/Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectDescription">Project Description</label>
+                    <textarea id="projectDescription" placeholder="Briefly describe what your application does..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="nextStep(2)">Next: Identify Entities →</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Entity Identification -->
+            <div class="step" id="step2">
+                <h2>
+                    <span class="step-number">2</span>
+                    Identify Core Entities
+                </h2>
+
+                <div class="info-box">
+                    <strong>💡 Tip:</strong> Entities are the "things" in your system (nouns). Examples: User, Product, Order, Train, Ticket, Booking.
+                </div>
+
+                <div class="form-group">
+                    <label for="entityName">Add Entity</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="entityName" placeholder="Enter entity name (e.g., User, Product)">
+                        <button class="btn-primary" onclick="addEntity()">Add</button>
+                    </div>
+                </div>
+
+                <div class="entity-list" id="entityList"></div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(1)">← Previous</button>
+                    <button class="btn-primary" onclick="nextStep(3)">Next: Use Cases →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Use Cases -->
+            <div class="step" id="step3">
+                <h2>
+                    <span class="step-number">3</span>
+                    Define Use Cases
+                </h2>
+
+                <div class="form-group">
+                    <label for="useCaseName">Add Use Case</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="useCaseName" placeholder="e.g., Register User, Book Ticket, Search Products">
+                        <button class="btn-primary" onclick="addUseCase()">Add</button>
+                    </div>
+                </div>
+
+                <div class="entity-list" id="useCaseList"></div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(2)">← Previous</button>
+                    <button class="btn-primary" onclick="nextStep(4)">Next: Design Patterns →</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Design Pattern Selection -->
+            <div class="step" id="step4">
+                <h2>
+                    <span class="step-number">4</span>
+                    Select Design Patterns
+                </h2>
+
+                <div class="warning-box">
+                    <strong>⚠️ Important:</strong> Only select patterns you actually need. Don't over-engineer!
+                </div>
+
+                <div class="form-group">
+                    <h3>🏭 Factory Method Pattern</h3>
+                    <label>
+                        <input type="checkbox" id="patternFactory">
+                        Use Factory Method Pattern
+                        <p style="margin-left: 25px; color: #666; font-size: 0.9em;">
+                            Best for: Multiple related object types (e.g., different ticket classes, payment methods)
+                        </p>
+                    </label>
+                    <input type="text" id="factoryExample" placeholder="Example: TicketFactory for AC, Sleeper, General tickets" style="margin-left: 25px; margin-top: 10px;" disabled>
+                </div>
+
+                <div class="form-group">
+                    <h3>🔨 Builder Pattern</h3>
+                    <label>
+                        <input type="checkbox" id="patternBuilder">
+                        Use Builder Pattern
+                        <p style="margin-left: 25px; color: #666; font-size: 0.9em;">
+                            Best for: Complex objects with many parameters (5+ constructor params)
+                        </p>
+                    </label>
+                    <input type="text" id="builderExample" placeholder="Example: BookingBuilder for complex booking creation" style="margin-left: 25px; margin-top: 10px;" disabled>
+                </div>
+
+                <div class="form-group">
+                    <h3>🎯 Singleton Pattern</h3>
+                    <label>
+                        <input type="checkbox" id="patternSingleton">
+                        Use Singleton Pattern
+                        <p style="margin-left: 25px; color: #666; font-size: 0.9em;">
+                            Best for: System-wide utilities (config, logging, connection pool)
+                        </p>
+                    </label>
+                    <input type="text" id="singletonExample" placeholder="Example: SystemConfig for application settings" style="margin-left: 25px; margin-top: 10px;" disabled>
+                </div>
+
+                <div class="form-group">
+                    <h3>📋 Prototype Pattern</h3>
+                    <label>
+                        <input type="checkbox" id="patternPrototype">
+                        Use Prototype Pattern
+                        <p style="margin-left: 25px; color: #666; font-size: 0.9em;">
+                            Best for: Cloning expensive objects (templates, schedules)
+                        </p>
+                    </label>
+                    <input type="text" id="prototypeExample" placeholder="Example: TrainPrototype for cloning train schedules" style="margin-left: 25px; margin-top: 10px;" disabled>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(3)">← Previous</button>
+                    <button class="btn-primary" onclick="nextStep(5)">Next: Project Structure →</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Project Structure -->
+            <div class="step" id="step5">
+                <h2>
+                    <span class="step-number">5</span>
+                    Project Structure
+                </h2>
+
+                <div class="success-box">
+                    <strong>✅ Your Project Structure:</strong>
+                </div>
+
+                <div class="code-block" id="projectStructure">
+                    <!-- Generated structure will appear here -->
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(4)">← Previous</button>
+                    <button class="btn-primary" onclick="nextStep(6)">Next: Implementation Checklist →</button>
+                </div>
+            </div>
+
+            <!-- Step 6: Implementation Checklist -->
+            <div class="step" id="step6">
+                <h2>
+                    <span class="step-number">6</span>
+                    Implementation Checklist
+                </h2>
+
+                <div class="info-box">
+                    <strong>📝 Follow this checklist to implement your architecture:</strong>
+                </div>
+
+                <ul class="checklist">
+                    <li><input type="checkbox"> Create project directory structure</li>
+                    <li><input type="checkbox"> Create entity classes (pure data, no logic)</li>
+                    <li><input type="checkbox"> Create service layer (builders, validators)</li>
+                    <li><input type="checkbox"> Create factory classes for object creation</li>
+                    <li><input type="checkbox"> Create util classes (Singleton config)</li>
+                    <li><input type="checkbox"> Create view interface (IView)</li>
+                    <li><input type="checkbox"> Create view implementation (ConsoleView/WebView)</li>
+                    <li><input type="checkbox"> Create controller classes (one per domain)</li>
+                    <li><input type="checkbox"> Implement dependency injection in Main</li>
+                    <li><input type="checkbox"> Apply SRP - each class has one responsibility</li>
+                    <li><input type="checkbox"> Apply OCP - use abstractions for extensibility</li>
+                    <li><input type="checkbox"> Apply LSP - subtypes are substitutable</li>
+                    <li><input type="checkbox"> Apply ISP - lean interfaces</li>
+                    <li><input type="checkbox"> Apply DIP - depend on abstractions</li>
+                    <li><input type="checkbox"> Test compilation</li>
+                    <li><input type="checkbox"> Test all use cases</li>
+                </ul>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(5)">← Previous</button>
+                    <button class="btn-primary" onclick="generateSummary()">Generate Full Summary →</button>
+                </div>
+            </div>
+
+            <!-- Step 7: Summary -->
+            <div class="step" id="step7">
+                <h2>
+                    <span class="step-number">7</span>
+                    Architecture Summary
+                </h2>
+
+                <div class="summary" id="summaryContent">
+                    <!-- Generated summary will appear here -->
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="prevStep(6)">← Previous</button>
+                    <button class="btn-primary" onclick="downloadSummary()">📥 Download as Text</button>
+                    <button class="btn-primary" onclick="location.reload()">🔄 Start New Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let projectData = {
+            name: '',
+            domain: '',
+            description: '',
+            entities: [],
+            useCases: [],
+            patterns: {
+                factory: false,
+                builder: false,
+                singleton: false,
+                prototype: false
+            },
+            examples: {}
+        };
+
+        let currentStep = 1;
+        const totalSteps = 7;
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        // Navigation
+        function nextStep(step) {
+            // Save current step data
+            saveStepData();
+            
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            
+            // Show next step
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            // Update progress
+            updateProgress();
+            
+            // Generate previews for structure step
+            if (step === 5) {
+                generateStructure();
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        // Save step data
+        function saveStepData() {
+            if (currentStep === 1) {
+                projectData.name = document.getElementById('projectName').value;
+                projectData.domain = document.getElementById('projectDomain').value;
+                projectData.description = document.getElementById('projectDescription').value;
+            } else if (currentStep === 4) {
+                projectData.patterns.factory = document.getElementById('patternFactory').checked;
+                projectData.patterns.builder = document.getElementById('patternBuilder').checked;
+                projectData.patterns.singleton = document.getElementById('patternSingleton').checked;
+                projectData.patterns.prototype = document.getElementById('patternPrototype').checked;
+                projectData.examples.factory = document.getElementById('factoryExample').value;
+                projectData.examples.builder = document.getElementById('builderExample').value;
+                projectData.examples.singleton = document.getElementById('singletonExample').value;
+                projectData.examples.prototype = document.getElementById('prototypeExample').value;
+            }
+        }
+
+        // Entity management
+        function addEntity() {
+            const input = document.getElementById('entityName');
+            const entityName = input.value.trim();
+            
+            if (entityName && !projectData.entities.includes(entityName)) {
+                projectData.entities.push(entityName);
+                renderEntities();
+                input.value = '';
+            }
+        }
+
+        function removeEntity(index) {
+            projectData.entities.splice(index, 1);
+            renderEntities();
+        }
+
+        function renderEntities() {
+            const list = document.getElementById('entityList');
+            list.innerHTML = projectData.entities.map((entity, index) => `
+                <div class="entity-item">
+                    ${entity}
+                    <button class="entity-delete" onclick="removeEntity(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Use case management
+        function addUseCase() {
+            const input = document.getElementById('useCaseName');
+            const useCaseName = input.value.trim();
+            
+            if (useCaseName && !projectData.useCases.includes(useCaseName)) {
+                projectData.useCases.push(useCaseName);
+                renderUseCases();
+                input.value = '';
+            }
+        }
+
+        function removeUseCase(index) {
+            projectData.useCases.splice(index, 1);
+            renderUseCases();
+        }
+
+        function renderUseCases() {
+            const list = document.getElementById('useCaseList');
+            list.innerHTML = projectData.useCases.map((useCase, index) => `
+                <div class="entity-item">
+                    ${useCase}
+                    <button class="entity-delete" onclick="removeUseCase(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Enable pattern examples
+        document.getElementById('patternFactory').addEventListener('change', (e) => {
+            document.getElementById('factoryExample').disabled = !e.target.checked;
+        });
+        document.getElementById('patternBuilder').addEventListener('change', (e) => {
+            document.getElementById('builderExample').disabled = !e.target.checked;
+        });
+        document.getElementById('patternSingleton').addEventListener('change', (e) => {
+            document.getElementById('singletonExample').disabled = !e.target.checked;
+        });
+        document.getElementById('patternPrototype').addEventListener('change', (e) => {
+            document.getElementById('prototypeExample').disabled = !e.target.checked;
+        });
+
+        // Generate project structure
+        function generateStructure() {
+            const projectName = projectData.name || 'YourProject';
+            
+            let structure = `${projectName}/
+├── src/
+│   ├── entity/           # Pure data classes
+`;
+            
+            projectData.entities.forEach(entity => {
+                structure += `│   │   └── ${entity}.java\n`;
+            });
+            
+            structure += `│   ├── service/          # Business logic\n`;
+            if (projectData.patterns.builder) {
+                structure += `│   │   └── ${projectData.entities[0] || 'Object'}Builder.java\n`;
+            }
+            
+            structure += `│   ├── controller/       # Request orchestration\n`;
+            projectData.entities.forEach(entity => {
+                structure += `│   │   └── ${entity}Controller.java\n`;
+            });
+            
+            structure += `│   ├── view/             # UI abstraction
+│   │   ├── IView.java
+│   │   └── ConsoleView.java
+│   ├── factory/          # Object creation patterns
+`;
+            
+            if (projectData.patterns.factory) {
+                structure += `│   │   └── ${projectData.entities[0] || 'Object'}Factory.java\n`;
+            }
+            if (projectData.patterns.prototype) {
+                structure += `│   │   └── ${projectData.entities[0] || 'Object'}Prototype.java\n`;
+            }
+            
+            structure += `│   ├── util/             # System utilities
+`;
+            
+            if (projectData.patterns.singleton) {
+                structure += `│   │   └── SystemConfig.java\n`;
+            }
+            
+            structure += `│   └── Main.java         # Application entry point
+├── docs/                 # Documentation
+└── README.md`;
+            
+            document.getElementById('projectStructure').textContent = structure;
+        }
+
+        // Generate summary
+        function generateSummary() {
+            saveStepData();
+            
+            const summary = `
+                <div class="summary-section">
+                    <h4>📋 Project Information</h4>
+                    <p><strong>Name:</strong> ${projectData.name || 'Not specified'}</p>
+                    <p><strong>Domain:</strong> ${projectData.domain || 'Not specified'}</p>
+                    <p><strong>Description:</strong> ${projectData.description || 'Not specified'}</p>
+                </div>
+
+                <div class="summary-section">
+                    <h4>🎯 Core Entities (${projectData.entities.length})</h4>
+                    ${projectData.entities.length > 0 ? 
+                        '<ul>' + projectData.entities.map(e => `<li>${e}</li>`).join('') + '</ul>' : 
+                        '<p>No entities defined</p>'}
+                </div>
+
+                <div class="summary-section">
+                    <h4>📝 Use Cases (${projectData.useCases.length})</h4>
+                    ${projectData.useCases.length > 0 ? 
+                        '<ul>' + projectData.useCases.map(u => `<li>${u}</li>`).join('') + '</ul>' : 
+                        '<p>No use cases defined</p>'}
+                </div>
+
+                <div class="summary-section">
+                    <h4>🎨 Design Patterns</h4>
+                    <ul>
+                        <li>Factory Method: ${projectData.patterns.factory ? '✅ ' + (projectData.examples.factory || 'Enabled') : '❌ Not used'}</li>
+                        <li>Builder: ${projectData.patterns.builder ? '✅ ' + (projectData.examples.builder || 'Enabled') : '❌ Not used'}</li>
+                        <li>Singleton: ${projectData.patterns.singleton ? '✅ ' + (projectData.examples.singleton || 'Enabled') : '❌ Not used'}</li>
+                        <li>Prototype: ${projectData.patterns.prototype ? '✅ ' + (projectData.examples.prototype || 'Enabled') : '❌ Not used'}</li>
+                    </ul>
+                </div>
+
+                <div class="summary-section">
+                    <h4>📁 Layer Structure</h4>
+                    <ul>
+                        <li><strong>Entity Layer:</strong> ${projectData.entities.length} entities</li>
+                        <li><strong>Service Layer:</strong> Builders, validators, business logic</li>
+                        <li><strong>Controller Layer:</strong> ${projectData.entities.length} controllers</li>
+                        <li><strong>View Layer:</strong> IView interface + implementations</li>
+                        <li><strong>Factory Layer:</strong> ${Object.values(projectData.patterns).filter(p => p).length} pattern(s)</li>
+                        <li><strong>Util Layer:</strong> System utilities</li>
+                    </ul>
+                </div>
+
+                <div class="summary-section">
+                    <h4>✅ SOLID Principles</h4>
+                    <ul>
+                        <li><strong>SRP:</strong> Each class has one responsibility</li>
+                        <li><strong>OCP:</strong> Open for extension via inheritance</li>
+                        <li><strong>LSP:</strong> Subtypes are substitutable</li>
+                        <li><strong>ISP:</strong> Lean interfaces (IView)</li>
+                        <li><strong>DIP:</strong> Depend on abstractions via DI</li>
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('summaryContent').innerHTML = summary;
+            nextStep(7);
+        }
+
+        // Download summary
+        function downloadSummary() {
+            const text = `
+PROJECT ARCHITECTURE SUMMARY
+============================
+
+Project Name: ${projectData.name}
+Domain: ${projectData.domain}
+Description: ${projectData.description}
+
+CORE ENTITIES (${projectData.entities.length}):
+${projectData.entities.map((e, i) => `${i + 1}. ${e}`).join('\n')}
+
+USE CASES (${projectData.useCases.length}):
+${projectData.useCases.map((u, i) => `${i + 1}. ${u}`).join('\n')}
+
+DESIGN PATTERNS:
+- Factory Method: ${projectData.patterns.factory ? 'Yes - ' + projectData.examples.factory : 'No'}
+- Builder: ${projectData.patterns.builder ? 'Yes - ' + projectData.examples.builder : 'No'}
+- Singleton: ${projectData.patterns.singleton ? 'Yes - ' + projectData.examples.singleton : 'No'}
+- Prototype: ${projectData.patterns.prototype ? 'Yes - ' + projectData.examples.prototype : 'No'}
+
+IMPLEMENTATION CHECKLIST:
+□ Create project directory structure
+□ Create entity classes
+□ Create service layer
+□ Create factory classes
+□ Create util classes
+□ Create view interface
+□ Create controllers
+□ Implement dependency injection
+□ Apply SOLID principles
+□ Test and verify
+
+For detailed implementation guidance, see:
+- Architecture-Guide-Part1-Requirements-Planning.md
+- Architecture-Guide-Part2-Implementation.md
+- Architecture-Guide-Part3-Design-Patterns.md
+            `;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${projectData.name || 'project'}-architecture-summary.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
